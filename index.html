@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tour Booking Form</title>
+<style>
+  :root {
+    --color-primary: #2b579a;
+    --color-primary-dark: #1e3f73;
+    --color-border: #d0d5dd;
+    --color-border-focus: #2b579a;
+    --color-text: #1a1f2b;
+    --color-label: #4a5468;
+    --color-bg: #ffffff;
+    --color-error: #c0392b;
+    --color-success-bg: #eefaf1;
+    --color-success-text: #1e6b3c;
+    --radius: 6px;
+    --font: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font);
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+
+  .form-wrapper {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 24px 20px;
+  }
+
+  .form-header {
+    margin-bottom: 20px;
+  }
+
+  .form-header h1 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0 0 4px 0;
+    color: var(--color-text);
+  }
+
+  .form-header p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--color-label);
+  }
+
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-label);
+  }
+
+  label .required {
+    color: var(--color-error);
+    margin-left: 2px;
+  }
+
+  input[type="text"],
+  input[type="datetime-local"] {
+    font-family: inherit;
+    font-size: 14px;
+    padding: 10px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: #fff;
+    color: var(--color-text);
+    width: 100%;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  input[type="text"]:focus,
+  input[type="datetime-local"]:focus {
+    outline: none;
+    border-color: var(--color-border-focus);
+    box-shadow: 0 0 0 3px rgba(43, 87, 154, 0.15);
+  }
+
+  input[aria-invalid="true"] {
+    border-color: var(--color-error);
+  }
+
+  .error-message {
+    font-size: 12px;
+    color: var(--color-error);
+    min-height: 14px;
+  }
+
+  .actions {
+    margin-top: 8px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  button[type="submit"] {
+    background: var(--color-primary);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 10px 20px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+
+  button[type="submit"]:hover {
+    background: var(--color-primary-dark);
+  }
+
+  button[type="submit"]:disabled {
+    background: #9aa5b1;
+    cursor: not-allowed;
+  }
+
+  .status-banner {
+    display: none;
+    font-size: 13px;
+    padding: 10px 12px;
+    border-radius: var(--radius);
+    margin-bottom: 14px;
+  }
+
+  .status-banner.success {
+    display: block;
+    background: var(--color-success-bg);
+    color: var(--color-success-text);
+    border: 1px solid #b7e4c7;
+  }
+
+  .status-banner.error {
+    display: block;
+    background: #fdecea;
+    color: var(--color-error);
+    border: 1px solid #f5c6cb;
+  }
+</style>
+</head>
+<body>
+
+<div class="form-wrapper">
+  <div class="form-header">
+    <h1>Book a Campus Tour</h1>
+    <p>Fill in the details below to schedule a tour.</p>
+  </div>
+
+  <div id="statusBanner" class="status-banner" role="alert"></div>
+
+  <form id="tourBookingForm" novalidate>
+    <div class="field">
+      <label for="firstName">First Name<span class="required">*</span></label>
+      <input type="text" id="firstName" name="firstName" autocomplete="given-name" required />
+      <div class="error-message" id="firstNameError"></div>
+    </div>
+
+    <div class="field">
+      <label for="lastName">Last Name<span class="required">*</span></label>
+      <input type="text" id="lastName" name="lastName" autocomplete="family-name" required />
+      <div class="error-message" id="lastNameError"></div>
+    </div>
+
+    <div class="field">
+      <label for="tourDate">Tour Date<span class="required">*</span></label>
+      <input type="datetime-local" id="tourDate" name="tourDate" required />
+      <div class="error-message" id="tourDateError"></div>
+    </div>
+
+    <div class="field">
+      <label for="campus">Campus for Tour<span class="required">*</span></label>
+      <input type="text" id="campus" name="campus" placeholder="e.g. Main Campus" required />
+      <div class="error-message" id="campusError"></div>
+    </div>
+
+    <div class="actions">
+      <button type="submit" id="submitBtn">Submit Request</button>
+    </div>
+  </form>
+</div>
+
+<script>
+  (function () {
+    "use strict";
+
+    var form = document.getElementById("tourBookingForm");
+    var submitBtn = document.getElementById("submitBtn");
+    var statusBanner = document.getElementById("statusBanner");
+
+    var fields = {
+      firstName: document.getElementById("firstName"),
+      lastName: document.getElementById("lastName"),
+      tourDate: document.getElementById("tourDate"),
+      campus: document.getElementById("campus")
+    };
+
+    var errors = {
+      firstName: document.getElementById("firstNameError"),
+      lastName: document.getElementById("lastNameError"),
+      tourDate: document.getElementById("tourDateError"),
+      campus: document.getElementById("campusError")
+    };
+
+    function clearErrors() {
+      Object.keys(errors).forEach(function (key) {
+        errors[key].textContent = "";
+        fields[key].removeAttribute("aria-invalid");
+      });
+      statusBanner.className = "status-banner";
+      statusBanner.textContent = "";
+    }
+
+    function setError(key, message) {
+      errors[key].textContent = message;
+      fields[key].setAttribute("aria-invalid", "true");
+    }
+
+    function validate() {
+      var valid = true;
+
+      if (!fields.firstName.value.trim()) {
+        setError("firstName", "First name is required.");
+        valid = false;
+      }
+
+      if (!fields.lastName.value.trim()) {
+        setError("lastName", "Last name is required.");
+        valid = false;
+      }
+
+      if (!fields.tourDate.value) {
+        setError("tourDate", "Please select a tour date and time.");
+        valid = false;
+      } else {
+        var selected = new Date(fields.tourDate.value);
+        if (selected.getTime() < Date.now()) {
+          setError("tourDate", "Tour date must be in the future.");
+          valid = false;
+        }
+      }
+
+      if (!fields.campus.value.trim()) {
+        setError("campus", "Campus name is required.");
+        valid = false;
+      }
+
+      return valid;
+    }
+
+    function showStatus(type, message) {
+      statusBanner.className = "status-banner " + type;
+      statusBanner.textContent = message;
+    }
+
+    // ---------------------------------------------------------------
+    // Public submission via Power Automate
+    //
+    // This form is meant to be hosted anywhere publicly (no Dynamics
+    // login required). It POSTs the payload as JSON to a Power Automate
+    // flow's "When an HTTP request is received" trigger. The flow itself
+    // holds an authenticated Dataverse connection and creates the row —
+    // the visitor never touches Dynamics credentials.
+    //
+    // Target Dataverse columns (mapped inside the flow, not here):
+    //   d365_firstname       (Text)
+    //   d365_lastname        (Text)
+    //   d365_tourdate        (Date and Time)
+    //   d365_campusfortour   (Text)
+    //
+    // TODO: replace with your actual flow's HTTP POST URL, generated
+    // after saving the trigger step in Power Automate.
+    // ---------------------------------------------------------------
+    var FLOW_URL = "https://2500e5cfebc0e46b91e0d86c5a83f7.c9.environment.api.powerplatform.com:443/powerautomate/automations/direct/workflows/861f7890c8684a6abc9f305c6a3fb44d/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=MjHBgv6-PbMIHW3IhGDI7raKpd5Knk6TrMZYuhGsyUQ";
+
+    function buildRecordPayload() {
+      return {
+        d365_firstname: fields.firstName.value.trim(),
+        d365_lastname: fields.lastName.value.trim(),
+        d365_tourdate: new Date(fields.tourDate.value).toISOString(),
+        d365_campusfortour: fields.campus.value.trim()
+      };
+    }
+
+    function submitViaFlow(payload) {
+      return fetch(FLOW_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+      }).then(function (response) {
+        if (!response.ok) {
+          throw new Error("Flow request failed with status " + response.status);
+        }
+        return response;
+      });
+    }
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      clearErrors();
+
+      if (!validate()) {
+        return;
+      }
+
+      var payload = buildRecordPayload();
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Submitting...";
+
+      submitViaFlow(payload)
+        .then(function () {
+          showStatus("success", "Tour request submitted successfully.");
+          form.reset();
+        })
+        .catch(function (err) {
+          showStatus("error", "Something went wrong submitting your request. Please try again.");
+          console.error("Flow submission failed:", err);
+        })
+        .then(function () {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Submit Request";
+        });
+    });
+  })();
+</script>
+
+</body>
+</html>
