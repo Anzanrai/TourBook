@@ -1,348 +1,421 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Tour Booking Form</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Campus Tour Registration</title>
 <style>
   :root {
-    --color-primary: #2b579a;
-    --color-primary-dark: #1e3f73;
-    --color-border: #d0d5dd;
-    --color-border-focus: #2b579a;
-    --color-text: #1a1f2b;
-    --color-label: #4a5468;
-    --color-bg: #ffffff;
-    --color-error: #c0392b;
-    --color-success-bg: #eefaf1;
-    --color-success-text: #1e6b3c;
-    --radius: 6px;
-    --font: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    --navy: #16233F;
+    --navy-soft: #223258;
+    --gold: #C89B3C;
+    --cream: #FAF8F3;
+    --ink: #2A2E3A;
+    --ink-soft: #6B7280;
+    --line: #E3DFD6;
+    --error: #B3432B;
+    --success: #2F6B4F;
+    --radius: 10px;
   }
 
-  * {
-    box-sizing: border-box;
-  }
+  * { box-sizing: border-box; }
 
   body {
     margin: 0;
-    font-family: var(--font);
-    background: var(--color-bg);
-    color: var(--color-text);
+    min-height: 100vh;
+    background: var(--cream);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: var(--ink);
+    display: flex;
+    justify-content: center;
+    padding: 48px 20px;
   }
 
-  .form-wrapper {
-    max-width: 480px;
-    margin: 0 auto;
-    padding: 24px 20px;
+  .wrap {
+    width: 100%;
+    max-width: 560px;
   }
 
-  .form-header {
-    margin-bottom: 20px;
+  /* Route signature: dots representing tour stops */
+  .route {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 22px;
+  }
+  .route .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+  }
+  .route .dot.big {
+    width: 12px;
+    height: 12px;
+    background: var(--navy);
+  }
+  .route .seg {
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+    max-width: 40px;
   }
 
-  .form-header h1 {
-    font-size: 20px;
-    font-weight: 600;
-    margin: 0 0 4px 0;
-    color: var(--color-text);
+  h1 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 34px;
+    line-height: 1.15;
+    margin: 0 0 8px;
+    color: var(--navy);
+    letter-spacing: -0.01em;
   }
 
-  .form-header p {
-    margin: 0;
-    font-size: 13px;
-    color: var(--color-label);
+  .sub {
+    color: var(--ink-soft);
+    font-size: 15px;
+    margin: 0 0 32px;
   }
 
   form {
-    display: flex;
-    flex-direction: column;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 32px;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 16px;
   }
 
   .field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+    margin-bottom: 20px;
   }
 
   label {
+    display: block;
     font-size: 13px;
     font-weight: 600;
-    color: var(--color-label);
+    color: var(--navy);
+    margin-bottom: 6px;
+    letter-spacing: 0.01em;
   }
 
-  label .required {
-    color: var(--color-error);
+  label .req {
+    color: var(--gold);
     margin-left: 2px;
   }
 
   input[type="text"],
-  input[type="datetime-local"] {
-    font-family: inherit;
-    font-size: 14px;
-    padding: 10px 12px;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
-    background: #fff;
-    color: var(--color-text);
+  input[type="date"],
+  select {
     width: 100%;
+    padding: 11px 12px;
+    font-size: 15px;
+    font-family: inherit;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #fff;
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
   }
 
-  input[type="text"]:focus,
-  input[type="datetime-local"]:focus {
+  input:focus,
+  select:focus {
     outline: none;
-    border-color: var(--color-border-focus);
-    box-shadow: 0 0 0 3px rgba(43, 87, 154, 0.15);
+    border-color: var(--navy);
+    box-shadow: 0 0 0 3px rgba(22, 35, 63, 0.1);
   }
 
-  input[aria-invalid="true"] {
-    border-color: var(--color-error);
+  input:invalid:not(:placeholder-shown) {
+    border-color: var(--error);
   }
 
-  .error-message {
-    font-size: 12px;
-    color: var(--color-error);
-    min-height: 14px;
+  .error-msg {
+    font-size: 12.5px;
+    color: var(--error);
+    margin-top: 5px;
+    display: none;
   }
 
-  .actions {
-    margin-top: 8px;
-    display: flex;
-    gap: 10px;
-    align-items: center;
+  .hint {
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    margin-top: 5px;
   }
 
-  button[type="submit"] {
-    background: var(--color-primary);
-    color: #fff;
-    border: none;
-    border-radius: var(--radius);
-    font-size: 14px;
-    font-weight: 600;
-    padding: 10px 20px;
-    cursor: pointer;
-    transition: background 0.15s ease;
-  }
-
-  button[type="submit"]:hover {
-    background: var(--color-primary-dark);
-  }
-
-  button[type="submit"]:disabled {
-    background: #9aa5b1;
+  select:disabled {
+    background: #F4F3F0;
+    color: var(--ink-soft);
     cursor: not-allowed;
   }
 
-  .status-banner {
+  .field.has-error .error-msg { display: block; }
+  .field.has-error input,
+  .field.has-error select { border-color: var(--error); }
+
+  button {
+    width: 100%;
+    padding: 13px 20px;
+    background: var(--navy);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+    margin-top: 6px;
+  }
+
+  button:hover { background: var(--navy-soft); }
+  button:disabled { background: #A9AFBC; cursor: not-allowed; }
+
+  .status {
+    margin-top: 18px;
+    padding: 13px 14px;
+    border-radius: 6px;
+    font-size: 14px;
     display: none;
-    font-size: 13px;
-    padding: 10px 12px;
-    border-radius: var(--radius);
-    margin-bottom: 14px;
   }
 
-  .status-banner.success {
+  .status.success {
     display: block;
-    background: var(--color-success-bg);
-    color: var(--color-success-text);
-    border: 1px solid #b7e4c7;
+    background: #EAF3EE;
+    color: var(--success);
+    border: 1px solid #C7E0D1;
   }
 
-  .status-banner.error {
+  .status.error {
     display: block;
-    background: #fdecea;
-    color: var(--color-error);
-    border: 1px solid #f5c6cb;
+    background: #FBEAE6;
+    color: var(--error);
+    border: 1px solid #F0C9C0;
+  }
+
+  @media (max-width: 480px) {
+    .row { grid-template-columns: 1fr; }
+    h1 { font-size: 28px; }
+    form { padding: 24px; }
   }
 </style>
 </head>
 <body>
+<div class="wrap">
 
-<div class="form-wrapper">
-  <div class="form-header">
-    <h1>Book a Campus Tour</h1>
-    <p>Fill in the details below to schedule a tour.</p>
+  <div class="route">
+    <span class="dot big"></span>
+    <span class="seg"></span>
+    <span class="dot"></span>
+    <span class="seg"></span>
+    <span class="dot"></span>
+    <span class="seg"></span>
+    <span class="dot"></span>
   </div>
 
-  <div id="statusBanner" class="status-banner" role="alert"></div>
+  <h1>Campus Tour Registration</h1>
+  <p class="sub">Pick a tour, choose your date, and we'll save your spot.</p>
 
-  <form id="tourBookingForm" novalidate>
-    <div class="field">
-      <label for="firstName">First Name<span class="required">*</span></label>
-      <input type="text" id="firstName" name="firstName" autocomplete="given-name" required />
-      <div class="error-message" id="firstNameError"></div>
+  <form id="tourForm" novalidate>
+
+    <div class="row">
+      <div class="field" id="field-firstname">
+        <label for="firstname">First name<span class="req">*</span></label>
+        <input type="text" id="firstname" name="d365_firstname" required placeholder="Jordan">
+        <div class="error-msg">Please enter a first name.</div>
+      </div>
+
+      <div class="field" id="field-lastname">
+        <label for="lastname">Last name<span class="req">*</span></label>
+        <input type="text" id="lastname" name="d365_lastname" required placeholder="Rivera">
+        <div class="error-msg">Please enter a last name.</div>
+      </div>
     </div>
 
-    <div class="field">
-      <label for="lastName">Last Name<span class="required">*</span></label>
-      <input type="text" id="lastName" name="lastName" autocomplete="family-name" required />
-      <div class="error-message" id="lastNameError"></div>
+    <div class="field" id="field-tourdate">
+      <label for="tourdate">Tour date<span class="req">*</span></label>
+      <input type="date" id="tourdate" name="d365_tourdate" required>
+      <div class="error-msg">Please choose a date.</div>
     </div>
 
-    <div class="field">
-      <label for="tourDate">Tour Date<span class="required">*</span></label>
-      <input type="datetime-local" id="tourDate" name="tourDate" required />
-      <div class="error-message" id="tourDateError"></div>
+    <div class="field" id="field-campustour">
+      <label for="campustour">Campus tour<span class="req">*</span></label>
+      <select id="campustour" name="d365_campustour" required disabled>
+        <option value="" selected>Choose a date first</option>
+      </select>
+      <div class="hint" id="campustourHint">Tours will appear here once you pick a date.</div>
+      <div class="error-msg">Please choose a campus tour.</div>
     </div>
 
-    <div class="field">
-      <label for="campus">Campus for Tour<span class="required">*</span></label>
-      <input type="text" id="campus" name="campus" placeholder="e.g. Main Campus" required />
-      <div class="error-message" id="campusError"></div>
-    </div>
+    <button type="submit" id="submitBtn">Register for tour</button>
 
-    <div class="actions">
-      <button type="submit" id="submitBtn">Submit Request</button>
-    </div>
+    <div class="status" id="statusBox"></div>
   </form>
 </div>
 
 <script>
-  (function () {
-    "use strict";
+  // TODO: replace with your Power Automate trigger URL that creates the registration
+  const CREATE_FLOW_URL = "https://2500e5cfebc0e46b91e0d86c5a83f7.c9.environment.api.powerplatform.com:443/powerautomate/automations/direct/workflows/861f7890c8684a6abc9f305c6a3fb44d/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=MjHBgv6-PbMIHW3IhGDI7raKpd5Knk6TrMZYuhGsyUQ";
 
-    var form = document.getElementById("tourBookingForm");
-    var submitBtn = document.getElementById("submitBtn");
-    var statusBanner = document.getElementById("statusBanner");
+  // TODO: replace with a Power Automate trigger URL that, given a date, returns
+  // the d365_campustour records whose d365_tourdate falls on that day.
+  // Expected response: a JSON array like [{ "id": "<guid>", "name": "Main Campus — General Tour" }, ...]
+  const GET_TOURS_FLOW_URL = "https://2500e5cfebc0e46b91e0d86c5a83f7.c9.environment.api.powerplatform.com:443/powerautomate/automations/direct/workflows/7b017ea81c46464fa8e363e294fe6fdf/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=JpB_Wu3pwQW2V7nTpU6DUcFWiL5-dbo4P2eTx4nb6A0";
 
-    var fields = {
-      firstName: document.getElementById("firstName"),
-      lastName: document.getElementById("lastName"),
-      tourDate: document.getElementById("tourDate"),
-      campus: document.getElementById("campus")
-    };
+  const form = document.getElementById('tourForm');
+  const submitBtn = document.getElementById('submitBtn');
+  const statusBox = document.getElementById('statusBox');
+  const tourdateInput = document.getElementById('tourdate');
+  const campustourSelect = document.getElementById('campustour');
+  const campustourHint = document.getElementById('campustourHint');
 
-    var errors = {
-      firstName: document.getElementById("firstNameError"),
-      lastName: document.getElementById("lastNameError"),
-      tourDate: document.getElementById("tourDateError"),
-      campus: document.getElementById("campusError")
-    };
+  function setFieldError(fieldId, hasError) {
+    document.getElementById(fieldId).classList.toggle('has-error', hasError);
+  }
 
-    function clearErrors() {
-      Object.keys(errors).forEach(function (key) {
-        errors[key].textContent = "";
-        fields[key].removeAttribute("aria-invalid");
-      });
-      statusBanner.className = "status-banner";
-      statusBanner.textContent = "";
-    }
+  function resetCampusTourSelect(message) {
+    campustourSelect.innerHTML = '';
+    const opt = document.createElement('option');
+    opt.value = '';
+    opt.selected = true;
+    opt.textContent = message;
+    campustourSelect.appendChild(opt);
+    campustourSelect.disabled = true;
+  }
 
-    function setError(key, message) {
-      errors[key].textContent = message;
-      fields[key].setAttribute("aria-invalid", "true");
-    }
+  // Load campus tours that match the selected date
+  async function loadCampusToursForDate(dateStr) {
+    resetCampusTourSelect('Loading tours...');
+    campustourHint.textContent = 'Looking up tours for this date...';
 
-    function validate() {
-      var valid = true;
+    try {
+      const url = GET_TOURS_FLOW_URL + '?date=' + encodeURIComponent(dateStr);
+      const response = await fetch(url, { method: 'GET' });
 
-      if (!fields.firstName.value.trim()) {
-        setError("firstName", "First name is required.");
-        valid = false;
+      if (!response.ok) {
+        throw new Error('Request failed with status ' + response.status);
       }
 
-      if (!fields.lastName.value.trim()) {
-        setError("lastName", "Last name is required.");
-        valid = false;
-      }
+      const tours = await response.json();
 
-      if (!fields.tourDate.value) {
-        setError("tourDate", "Please select a tour date and time.");
-        valid = false;
-      } else {
-        var selected = new Date(fields.tourDate.value);
-        if (selected.getTime() < Date.now()) {
-          setError("tourDate", "Tour date must be in the future.");
-          valid = false;
-        }
-      }
-
-      if (!fields.campus.value.trim()) {
-        setError("campus", "Campus name is required.");
-        valid = false;
-      }
-
-      return valid;
-    }
-
-    function showStatus(type, message) {
-      statusBanner.className = "status-banner " + type;
-      statusBanner.textContent = message;
-    }
-
-    // ---------------------------------------------------------------
-    // Public submission via Power Automate
-    //
-    // This form is meant to be hosted anywhere publicly (no Dynamics
-    // login required). It POSTs the payload as JSON to a Power Automate
-    // flow's "When an HTTP request is received" trigger. The flow itself
-    // holds an authenticated Dataverse connection and creates the row —
-    // the visitor never touches Dynamics credentials.
-    //
-    // Target Dataverse columns (mapped inside the flow, not here):
-    //   d365_firstname       (Text)
-    //   d365_lastname        (Text)
-    //   d365_tourdate        (Date and Time)
-    //   d365_campusfortour   (Text)
-    //
-    // TODO: replace with your actual flow's HTTP POST URL, generated
-    // after saving the trigger step in Power Automate.
-    // ---------------------------------------------------------------
-    var FLOW_URL = "https://2500e5cfebc0e46b91e0d86c5a83f7.c9.environment.api.powerplatform.com:443/powerautomate/automations/direct/workflows/861f7890c8684a6abc9f305c6a3fb44d/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=MjHBgv6-PbMIHW3IhGDI7raKpd5Knk6TrMZYuhGsyUQ";
-
-    function buildRecordPayload() {
-      return {
-        d365_firstname: fields.firstName.value.trim(),
-        d365_lastname: fields.lastName.value.trim(),
-        d365_tourdate: new Date(fields.tourDate.value).toISOString(),
-        d365_campusfortour: fields.campus.value.trim()
-      };
-    }
-
-    function submitViaFlow(payload) {
-      return fetch(FLOW_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(payload)
-      }).then(function (response) {
-        if (!response.ok) {
-          throw new Error("Flow request failed with status " + response.status);
-        }
-        return response;
-      });
-    }
-
-    form.addEventListener("submit", function (event) {
-      event.preventDefault();
-      clearErrors();
-
-      if (!validate()) {
+      if (!Array.isArray(tours) || tours.length === 0) {
+        resetCampusTourSelect('No tours available on this date');
+        campustourHint.textContent = 'Try a different date, or check back later.';
         return;
       }
 
-      var payload = buildRecordPayload();
-      submitBtn.disabled = true;
-      submitBtn.textContent = "Submitting...";
+      campustourSelect.innerHTML = '';
+      const placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.disabled = true;
+      placeholder.selected = true;
+      placeholder.textContent = 'Select a tour';
+      campustourSelect.appendChild(placeholder);
 
-      submitViaFlow(payload)
-        .then(function () {
-          showStatus("success", "Tour request submitted successfully.");
-          form.reset();
-        })
-        .catch(function (err) {
-          showStatus("error", "Something went wrong submitting your request. Please try again.");
-          console.error("Flow submission failed:", err);
-        })
-        .then(function () {
-          submitBtn.disabled = false;
-          submitBtn.textContent = "Submit Request";
-        });
-    });
-  })();
+      tours.forEach(function (tour) {
+        const opt = document.createElement('option');
+        opt.value = tour.id;
+        opt.textContent = tour.name;
+        campustourSelect.appendChild(opt);
+      });
+
+      campustourSelect.disabled = false;
+      campustourHint.textContent = tours.length + ' tour(s) available on this date.';
+
+    } catch (err) {
+      resetCampusTourSelect('Couldn\'t load tours');
+      campustourHint.textContent = 'Something went wrong loading tours for this date. Try reselecting the date.';
+      console.error(err);
+    }
+  }
+
+  tourdateInput.addEventListener('change', function () {
+    setFieldError('field-tourdate', false);
+    setFieldError('field-campustour', false);
+
+    const dateStr = tourdateInput.value;
+    if (!dateStr) {
+      resetCampusTourSelect('Choose a date first');
+      campustourHint.textContent = 'Tours will appear here once you pick a date.';
+      return;
+    }
+    loadCampusToursForDate(dateStr);
+  });
+
+  function validate() {
+    let valid = true;
+
+    const firstname = document.getElementById('firstname').value.trim();
+    setFieldError('field-firstname', !firstname);
+    if (!firstname) valid = false;
+
+    const lastname = document.getElementById('lastname').value.trim();
+    setFieldError('field-lastname', !lastname);
+    if (!lastname) valid = false;
+
+    const tourdate = tourdateInput.value;
+    setFieldError('field-tourdate', !tourdate);
+    if (!tourdate) valid = false;
+
+    const campustour = campustourSelect.value;
+    setFieldError('field-campustour', !campustour || campustourSelect.disabled);
+    if (!campustour || campustourSelect.disabled) valid = false;
+
+    return valid;
+  }
+
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    statusBox.className = 'status';
+    statusBox.textContent = '';
+
+    if (!validate()) return;
+
+    const campusTourId = campustourSelect.value;
+    const campusTourName = campustourSelect.options[campustourSelect.selectedIndex].text;
+
+    // Convert the date input (YYYY-MM-DD) to a full ISO datetime for Dataverse
+    const rawDate = tourdateInput.value;
+    const isoDate = new Date(rawDate + 'T00:00:00').toISOString();
+
+    const payload = {
+      d365_firstname: document.getElementById('firstname').value.trim(),
+      d365_lastname: document.getElementById('lastname').value.trim(),
+      d365_tourdate: isoDate,
+      d365_campustour: campusTourId,       // GUID of the related d365_campustour record
+      d365_campustour_name: campusTourName // helpful label, in case the flow wants it
+    };
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitting...';
+
+    try {
+      const response = await fetch(CREATE_FLOW_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      if (!response.ok) {
+        throw new Error('Request failed with status ' + response.status);
+      }
+
+      statusBox.className = 'status success';
+      statusBox.textContent = "You're registered! We've saved your spot on the tour.";
+      form.reset();
+      resetCampusTourSelect('Choose a date first');
+      campustourHint.textContent = 'Tours will appear here once you pick a date.';
+
+    } catch (err) {
+      statusBox.className = 'status error';
+      statusBox.textContent = 'Something went wrong submitting your registration. Please try again.';
+      console.error(err);
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Register for tour';
+    }
+  });
 </script>
 
 </body>
