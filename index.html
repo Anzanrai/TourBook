@@ -290,7 +290,7 @@
     campustourHint.textContent = 'Looking up tours for this date...';
 
     try {
-      const url = GET_TOURS_FLOW_URL + '?date=' + encodeURIComponent(dateStr);
+      const url = GET_TOURS_FLOW_URL + '&date=' + encodeURIComponent(dateStr);
       const response = await fetch(url, { method: 'GET' });
 
       if (!response.ok) {
